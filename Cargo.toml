@@ -138,7 +138,7 @@ serial-baudrate   = { path = "ubos/serial-baudrate" }
 stratum-client    = { path = "ubos/stratum-client" }
 stratum-local     = { path = "ubos/stratum-local" }
 # Standalone no_std Stratum Local protocol library.
-stratum-local-proto = { package = "stratum-local", version = "0.5", default-features = false }
+stratum-local-proto = { package = "stratum-local", version = "0.5.1", default-features = false }
 stratum-v1        = { path = "ubos/stratum-v1" }
 stratum-v2        = { path = "ubos/stratum-v2" }
 transitions       = { path = "ubos/transitions" }

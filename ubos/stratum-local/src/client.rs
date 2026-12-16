@@ -26,10 +26,10 @@ use mining_protocol::{
     SessionUpdate, Share, SubmitResult,
 };
 use stratum_local_proto::{
-    FrameBuffer, FrameError, MAX_MINER_EXTRANONCE_LEN, MAX_TXOUT_LEN, MiningJob as WireMiningJob,
-    RegisterRequest, RegisterResponse, RegisterStatus, SetTarget, ShareResponse, ShareStatus,
-    StratumMessage, SubmitShare, build_txout, decode_payload, encode_frame, validate_job_additions,
-    write_compact_size,
+    CoinbaseParts, FrameBuffer, FrameError, MAX_MINER_EXTRANONCE_LEN, MAX_TXOUT_LEN,
+    MiningJob as WireMiningJob, RegisterRequest, RegisterResponse, RegisterStatus, SetTarget,
+    ShareResponse, ShareStatus, StratumMessage, SubmitShare, build_txout, decode_payload,
+    encode_frame, stream_coinbase_prefix, stream_coinbase_suffix, validate_job_additions,
 };
 use ubos_logging::{info, trace, warn};
 
@@ -441,54 +441,21 @@ fn build_prepared_slot(
         }
     };
 
-    let Ok(prev_hash) = <[u8; 32]>::try_from(job.prev_hash) else {
-        warn!(
-            "stratum-local: dropping MiningJob job_id={} (bad prev_hash len)",
-            job.job_id,
-        );
-        return None;
-    };
-
-    let mut coinbase_prefix = Vec::new();
-    let mut cs_buf = [0u8; 9];
-    let cs_ss = write_compact_size(u64::from(validated.script_sig_len), &mut cs_buf);
-    let mut ok = coinbase_prefix
-        .extend_from_slice(&job.coinbase_version.to_le_bytes())
-        .is_ok()
-        && coinbase_prefix.push(0x01).is_ok()
-        && coinbase_prefix.extend_from_slice(&[0u8; 32]).is_ok()
-        && coinbase_prefix
-            .extend_from_slice(&0xFFFF_FFFFu32.to_le_bytes())
-            .is_ok()
-        && coinbase_prefix.extend_from_slice(&cs_buf[..cs_ss]).is_ok()
-        && coinbase_prefix
-            .extend_from_slice(job.script_sig_head)
-            .is_ok();
+    let prev_hash = *job.prev_hash;
 
     let miner_graffiti = &graffiti[..usize::from(validated.miner_graffiti_len).min(graffiti.len())];
-    let cs_vout = write_compact_size(u64::from(validated.total_vout_count), &mut cs_buf);
+    let parts = CoinbaseParts::from_job(job, &[], miner_graffiti, miner_vout_count, miner_vouts);
+    let extranonce_len = session.session_extranonce.len() + validated.en2_len;
+
+    let mut ok = true;
+    let mut coinbase_prefix = Vec::new();
+    stream_coinbase_prefix(&parts, extranonce_len, |b| {
+        ok &= coinbase_prefix.extend_from_slice(b).is_ok();
+    });
     let mut coinbase_suffix = Vec::new();
-    ok = ok
-        && coinbase_suffix
-            .extend_from_slice(job.template_graffiti)
-            .is_ok()
-        && coinbase_suffix.extend_from_slice(miner_graffiti).is_ok()
-        && coinbase_suffix
-            .extend_from_slice(job.script_sig_tail)
-            .is_ok()
-        && coinbase_suffix
-            .extend_from_slice(&job.coinbase_sequence.to_le_bytes())
-            .is_ok()
-        && coinbase_suffix
-            .extend_from_slice(&cs_buf[..cs_vout])
-            .is_ok()
-        && coinbase_suffix.extend_from_slice(miner_vouts).is_ok()
-        && coinbase_suffix
-            .extend_from_slice(job.template_vouts)
-            .is_ok()
-        && coinbase_suffix
-            .extend_from_slice(&job.coinbase_lock_time.to_le_bytes())
-            .is_ok();
+    stream_coinbase_suffix(&parts, |b| {
+        ok &= coinbase_suffix.extend_from_slice(b).is_ok();
+    });
 
     let mut branches = Vec::new();
     if !job.merkle_path.len().is_multiple_of(32) {
