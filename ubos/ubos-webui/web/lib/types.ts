@@ -135,7 +135,8 @@ export const MINING_STATE_CLASS: Record<MiningState, string> = {
 // pubkey means the operator chose to skip the authority check.
 export type PoolProtocol =
   | { Sv1: { password: string | null } }
-  | { Sv2: { pool_pubkey: string | null } };
+  | { Sv2: { pool_pubkey: string | null } }
+  | { StratumLocal: { payout_address: string | null; graffiti: string | null } };
 
 export interface PoolConfig {
   host: string;

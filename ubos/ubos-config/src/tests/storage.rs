@@ -176,16 +176,18 @@ fn filled<const N: usize>() -> heapless::String<N> {
 
 // The widest record has exactly the length of the record buffer, so a
 // config the operator can save always reaches flash and the buffer holds
-// no stack it never uses. SV1 with a full password is wider than SV2 with
-// a key, and static addressing is wider than DHCP.
+// no stack it never uses. StratumLocal with a full payout address and
+// graffiti is wider than SV1 and SV2, and static addressing is wider
+// than DHCP.
 #[test]
 fn widest_record_fills_the_buffer() {
     let entry = PoolEntry {
         host: filled(),
         port: u16::MAX,
         user: filled(),
-        protocol: ProtocolKind::Sv1 {
-            password: Some(filled()),
+        protocol: ProtocolKind::StratumLocal {
+            payout_address: Some(filled()),
+            graffiti: Some(filled()),
         },
         weight: u32::MAX,
     };
@@ -243,9 +245,9 @@ fn widest_record_fills_the_buffer() {
 
     let mut buffer = [0u8; 2 * LOAD_BUFFER_SIZE];
     let length = encode_blob(&widest, &mut buffer).expect("BUG: the probe holds any record");
-    // The buffer also loads the widest record of version 1, which holds
-    // a sample interval of up to 5 bytes.
-    assert_eq!(length + 5, LOAD_BUFFER_SIZE);
+    // Version 3 with StratumLocal is wider than version 1's 1408-byte
+    // ceiling, so the live widest record sizes the buffer directly.
+    assert_eq!(length, LOAD_BUFFER_SIZE);
 }
 
 #[test]

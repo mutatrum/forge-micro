@@ -249,18 +249,26 @@ fn filled<const N: usize>() -> heapless::String<N> {
 /// Pinned exactly, so a field addition that still fits the buffer is
 /// noticed here. The probe carries the `fee` entry whatever the build's
 /// switch, so the pin holds in both states.
-const WORST_CASE_BODY_LEN: usize = 2585;
+const WORST_CASE_BODY_LEN: usize = 2957;
 
 #[test]
 fn config_response_body_fits_in_buffer() {
-    // The two variants' maxima are close enough that a capacity change
-    // could invert which is wider.
-    let widest_protocol = ubos_config::ProtocolKind::Sv1 {
-        password: Some(filled()),
+    // Verify StratumLocal remains the widest protocol variant so a
+    // capacity change cannot silently invert the worst-case bound.
+    let widest_protocol = ubos_config::ProtocolKind::StratumLocal {
+        payout_address: Some(filled()),
+        graffiti: Some(filled()),
     };
     let mut probe = [0u8; 256];
-    let sv1 =
+    let stratum_local =
         serde_json_core::to_slice(&widest_protocol, &mut probe).expect("a protocol fits the probe");
+    let sv1 = serde_json_core::to_slice(
+        &ubos_config::ProtocolKind::Sv1 {
+            password: Some(filled()),
+        },
+        &mut probe,
+    )
+    .expect("a protocol fits the probe");
     let sv2 = serde_json_core::to_slice(
         &ubos_config::ProtocolKind::Sv2 {
             pool_pubkey: Some([u8::MAX; 32]),
@@ -269,9 +277,9 @@ fn config_response_body_fits_in_buffer() {
     )
     .expect("a protocol fits the probe");
     assert!(
-        sv1 > sv2,
-        "SV2 now serializes at least as wide as SV1 ({sv2} vs {sv1}); the \
-         worst-case body no longer uses the widest protocol variant"
+        stratum_local > sv1 && stratum_local > sv2,
+        "StratumLocal ({stratum_local}) is no longer wider than SV1 ({sv1}) and SV2 ({sv2}); \
+         the worst-case body no longer uses the widest protocol variant"
     );
 
     let pool_entry = ubos_config::PoolEntry {

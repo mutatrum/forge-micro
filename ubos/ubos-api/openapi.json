@@ -1476,6 +1476,41 @@
               "Sv2"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Stratum Local (`stratum-local://`, default port 3332) with optional\nminer-managed payout address and coinbase graffiti.",
+            "properties": {
+              "StratumLocal": {
+                "properties": {
+                  "graffiti": {
+                    "description": "Optional coinbase vanity text appended in Open Mode within the\nserver's `graffitiBudget`, or `null` to send none.",
+                    "maxLength": 64,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "payout_address": {
+                    "description": "Bitcoin payout address (Base58Check or Bech32/Bech32m) used when\nthe server advertises `unallocatedSats > 0`, or `null` for\nserver-managed payouts.",
+                    "maxLength": 128,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "payout_address",
+                  "graffiti"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "StratumLocal"
+            ],
+            "type": "object"
           }
         ]
       },

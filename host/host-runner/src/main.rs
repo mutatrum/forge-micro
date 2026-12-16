@@ -414,6 +414,34 @@ async fn stratum_client_task(stack: Stack<'static>, config_handle: ubos_config::
                     )
                     .await
                 }
+                ubos_config::ProtocolKind::StratumLocal {
+                    payout_address,
+                    graffiti,
+                } => {
+                    let mut user_end = entry
+                        .user
+                        .len()
+                        .min(stratum_local::MAX_USER_IDENTITY_LEN);
+                    while !entry.user.is_char_boundary(user_end) {
+                        user_end -= 1;
+                    }
+                    let sl = stratum_local::SlConfig::new(
+                        &entry.user.as_str()[..user_end],
+                        payout_address.as_deref(),
+                        graffiti.as_deref(),
+                    )
+                    .expect("BUG: PoolEntry StratumLocal fields match SlConfig buffer sizes");
+                    let mut client = stratum_local::StratumLocalClient::new(&sl);
+                    run_stratum_session(
+                        &mut connector,
+                        &mut client,
+                        pool,
+                        &mut state,
+                        ntime_roll.period_secs(),
+                        &mut NoExtension,
+                    )
+                    .await
+                }
             };
 
             if let Err(error) = &result {

@@ -72,6 +72,7 @@ let
         "ubos-auth"
         "ubos-http"
         "ubos-mdns"
+        "stratum-local"
         "stratum-v1"
         "stratum-v2"
       ];

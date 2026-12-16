@@ -24,6 +24,7 @@ members = [
     "ubos/rp235x-sha256",
     "ubos/serial-baudrate",
     "ubos/stratum-client",
+    "ubos/stratum-local",
     "ubos/stratum-v1",
     "ubos/stratum-v2",
     "ubos/transitions",
@@ -135,6 +136,9 @@ mining-protocol   = { path = "ubos/mining-protocol" }
 rp-bootloader     = { path = "ubos/rp-bootloader" }
 serial-baudrate   = { path = "ubos/serial-baudrate" }
 stratum-client    = { path = "ubos/stratum-client" }
+stratum-local     = { path = "ubos/stratum-local" }
+# Standalone no_std Stratum Local protocol library.
+stratum-local-proto = { package = "stratum-local", version = "0.5", default-features = false }
 stratum-v1        = { path = "ubos/stratum-v1" }
 stratum-v2        = { path = "ubos/stratum-v2" }
 transitions       = { path = "ubos/transitions" }

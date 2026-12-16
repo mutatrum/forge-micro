@@ -134,6 +134,7 @@ typed `TaskPool` static and so rejects generic task functions.
 | `ubos-ota`         | board-agnostic OTA flash-write engine; each platform crate supplies a backend |
 | `mining-protocol`  | protocol-agnostic mining client trait and the stratum-to-chip boundary types |
 | `stratum-client`   | integration layer between the protocol adapters and `AsicSession`: job ring, work ring, work generator |
+| `stratum-local`    | no_std Stratum Local wire codec, Bitcoin address decoder, coinbase/Merkle builder, and adapter |
 | `stratum-v1`       | no_std Stratum V1 wire types, parser, and adapter |
 | `stratum-v2`       | Stratum V2 adapter wrapping the vendored `micro-sv2` library |
 | `esp32s3-tsens`    | ESP32-S3 on-die temperature sensor driver          |

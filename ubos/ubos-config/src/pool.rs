@@ -20,7 +20,9 @@
 //! Pool endpoint configuration, from the live schema version, the fee
 //! switch and the fee slot's place. The fee pool itself is [`crate::fee`].
 
-pub use crate::versions::live::{MAX_POOLS, NAME_CAPACITY, PoolEntry, ProtocolKind};
+pub use crate::versions::live::{
+    GRAFFITI_CAPACITY, MAX_POOLS, NAME_CAPACITY, PAYOUT_ADDRESS_CAPACITY, PoolEntry, ProtocolKind,
+};
 
 /// Factory-default pool host for [`crate::Config::for_board`]. Overridable at
 /// compile time by setting the `POOL_HOST` env var; a stored config
@@ -48,6 +50,10 @@ pub const DEFAULT_POOL_SV2_PUBKEY: [u8; 32] = [
 pub(crate) fn default_protocol(raw: Option<&str>) -> ProtocolKind {
     match raw {
         Some("1" | "sv1" | "stratum") => ProtocolKind::Sv1 { password: None },
+        Some("local" | "sl" | "stratum-local") => ProtocolKind::StratumLocal {
+            payout_address: None,
+            graffiti: None,
+        },
         _ => ProtocolKind::Sv2 {
             pool_pubkey: Some(DEFAULT_POOL_SV2_PUBKEY),
         },

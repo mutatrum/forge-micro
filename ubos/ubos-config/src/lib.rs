@@ -183,7 +183,7 @@ const COMMAND_CHANNEL_DEPTH: usize = 4;
 /// Buffer for the widest record: the schema-hash prefix plus the encoded
 /// [`Config`] with every field at its widest, pinned by
 /// `widest_record_fills_the_buffer`. The flash scratch aliases it.
-pub(crate) const LOAD_BUFFER_SIZE: usize = 1408;
+pub(crate) const LOAD_BUFFER_SIZE: usize = 1601;
 
 /// Stack buffer size for encode and decode of the seed record, which
 /// holds a fingerprint for each [`Seed`] field.

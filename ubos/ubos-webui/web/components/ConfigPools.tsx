@@ -5,8 +5,9 @@ import { toast } from '../lib/toast';
 import type { PoolConfig, PoolProtocol } from '../lib/types';
 
 const ADDR_RE = /^([^:/]+)(?::(\d+))?$/;
-const URL_RE = /^(?:(stratum2?\+tcp):\/\/)?([^/]*)(?:\/(.*))?$/;
+const URL_RE = /^(?:(stratum2?\+tcp|stratum-local):\/\/)?([^/]*)(?:\/(.*))?$/;
 const DEFAULT_PORT = 3333;
+const DEFAULT_LOCAL_PORT = 3332;
 
 // The authority key travels as base58check, so the alphabet excludes
 // the four ambiguous glyphs 0, O, I and l. A 32-byte payload plus its
@@ -18,10 +19,13 @@ interface Slot {
   url: string;
   user: string;
   pass: string;
+  payoutAddress: string;
+  graffiti: string;
 }
 
 interface Parsed {
   sv2: boolean;
+  local: boolean;
   hostport: string;
   key: string;
 }
@@ -30,22 +34,27 @@ function parseUrl(url: string): Parsed {
   const match = url.trim().match(URL_RE);
   return {
     sv2: match?.[1] === 'stratum2+tcp',
+    local: match?.[1] === 'stratum-local',
     hostport: match?.[2] ?? '',
     key: match?.[3] ?? '',
   };
 }
 
 function initSlot(pool: PoolConfig | null | undefined): Slot {
-  if (!pool) return { url: '', user: '', pass: '' };
+  if (!pool) return { url: '', user: '', pass: '', payoutAddress: '', graffiti: '' };
   const sv2 = pool.protocol && 'Sv2' in pool.protocol ? pool.protocol.Sv2 : undefined;
   const sv1 = pool.protocol && 'Sv1' in pool.protocol ? pool.protocol.Sv1 : undefined;
-  const proto = sv2 ? 'stratum2+tcp' : 'stratum+tcp';
+  const local =
+    pool.protocol && 'StratumLocal' in pool.protocol ? pool.protocol.StratumLocal : undefined;
+  const proto = sv2 ? 'stratum2+tcp' : local ? 'stratum-local' : 'stratum+tcp';
   const key = sv2?.pool_pubkey ? '/' + sv2.pool_pubkey : '';
   const addr = pool.host + (pool.port ? ':' + pool.port : '');
   return {
     url: proto + '://' + addr + key,
     user: pool.user || '',
     pass: sv1?.password || '',
+    payoutAddress: local?.payout_address || '',
+    graffiti: local?.graffiti || '',
   };
 }
 
@@ -85,7 +94,7 @@ export default function ConfigPools({ pools, fee, feePermille }: ConfigPoolsProp
         return;
       }
       const host = match[1];
-      const port = match[2] ? +match[2] : DEFAULT_PORT;
+      const port = match[2] ? +match[2] : parsed.local ? DEFAULT_LOCAL_PORT : DEFAULT_PORT;
       const user = slot.user || '';
       let protocol: PoolProtocol;
       if (parsed.sv2) {
@@ -98,6 +107,13 @@ export default function ConfigPools({ pools, fee, feePermille }: ConfigPoolsProp
           pool_pubkey = parsed.key;
         }
         protocol = { Sv2: { pool_pubkey } };
+      } else if (parsed.local) {
+        protocol = {
+          StratumLocal: {
+            payout_address: slot.payoutAddress.trim() || null,
+            graffiti: slot.graffiti || null,
+          },
+        };
       } else {
         protocol = { Sv1: { password: slot.pass || null } };
       }
@@ -138,6 +154,21 @@ export default function ConfigPools({ pools, fee, feePermille }: ConfigPoolsProp
                     <br />
                     (skip authority check)
                   </span>
+                ) : parsed.local ? (
+                  <>
+                    <input
+                      class="poolInp"
+                      value={slot.payoutAddress}
+                      onInput={(e) => patch(i, 'payoutAddress', e.currentTarget.value)}
+                      placeholder="Payout address (optional)"
+                    />
+                    <input
+                      class="poolInp"
+                      value={slot.graffiti}
+                      onInput={(e) => patch(i, 'graffiti', e.currentTarget.value)}
+                      placeholder="Graffiti (optional)"
+                    />
+                  </>
                 ) : (
                   // Sv2 carries no password, so its box stays empty and offers no hint.
                   <input

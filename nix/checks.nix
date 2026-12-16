@@ -151,6 +151,7 @@ let
     clippy-mining-protocol.crate = "mining-protocol";
     clippy-ubos-asic.crate = "ubos-asic";
     clippy-ubos-tuner.crate = "ubos-tuner";
+    clippy-stratum-local.crate = "stratum-local";
     clippy-stratum-v1.crate = "stratum-v1";
     clippy-stratum-v2.crate = "stratum-v2";
     clippy-transitions.crate = "transitions";
@@ -235,6 +236,7 @@ let
     test-ubos-build.crate = "ubos-build";
     test-ubos-metrics.crate = "ubos-metrics";
     test-ubos-mining.crate = "ubos-mining";
+    test-stratum-local.crate = "stratum-local";
     test-stratum-v1.crate = "stratum-v1";
     test-stratum-v2.crate = "stratum-v2";
     test-transitions.crate = "transitions";

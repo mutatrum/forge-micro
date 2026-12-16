@@ -18,6 +18,7 @@ defmt = [
     "dep:defmt",
     "ubos-logging/defmt",
     "stratum-client/defmt",
+    "stratum-local/defmt",
     "stratum-v1/defmt",
     "stratum-v2/defmt",
     "ubos-api/defmt",
@@ -54,6 +55,7 @@ static_cell    = { workspace = true }
 # Logging facade: `log` by default, `defmt` when the board enables it.
 ubos-logging   = { workspace = true }
 stratum-client = { workspace = true }
+stratum-local  = { workspace = true }
 stratum-v1     = { workspace = true }
 stratum-v2     = { workspace = true }
 # `default-features = false` on the deps below: this crate's own `defmt`

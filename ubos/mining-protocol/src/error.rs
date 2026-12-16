@@ -71,4 +71,7 @@ pub enum SessionRejection {
     /// the 32-bit nonce of each header, which it exhausts in
     /// milliseconds and then hashes again.
     VersionRollingRefused,
+    /// Stratum Local `RegisterResponse` returned `unauthorized` or
+    /// `rejected`, or failed mandatory handshake checks.
+    RegisterRefused,
 }

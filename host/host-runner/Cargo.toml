@@ -35,6 +35,7 @@ rand               = "0.10"
 sha2               = { workspace = true }
 static_cell        = { workspace = true }
 stratum-client     = { workspace = true }
+stratum-local      = { workspace = true }
 stratum-v1         = { workspace = true }
 stratum-v2         = { workspace = true }
 ubos-api           = { workspace = true, default-features = false }

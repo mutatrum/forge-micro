@@ -81,15 +81,15 @@ const CONFIG_ACK_BODY: &[u8] = b"{\"ok\":true}";
 /// Body buffer size for `GET /api/config` responses.
 ///
 /// The widest [`ubos_config::ConfigUpdate`] snapshot the buffer has to
-/// hold — the operator's three pool slots plus the fee entry and its
+/// hold (the operator's three pool slots plus the fee entry and its
 /// share the view carries beside them, each entry with 128-byte host
-/// and user strings and an
-/// SV1 password, a static `network` mode with three resolvers and a
+/// and user strings and Stratum Local's 128-byte payout address plus
+/// 64-byte graffiti, a static `network` mode with three resolvers and a
 /// 32-byte hostname, a 32-byte `api` username and password, and every
-/// numeric field at its longest decimal form — serializes to 2585
-/// bytes. The SV1 password is what makes a pool slot
-/// widest: 128 bytes of string outruns the SV2 key, which travels as a
-/// base58check string rather than as a JSON number array. That total
+/// numeric field at its longest decimal form) serializes to 2957
+/// bytes. Stratum Local is what makes a pool slot widest: its 128-byte
+/// payout address plus 64-byte graffiti outruns both SV1's 128-byte
+/// password and SV2's base58check key. That total
 /// is an upper bound rather than a body this handler can produce:
 /// [`ubos_config::ConfigUpdate::from_config`] blanks `api.password`, so
 /// every served snapshot is shorter by that field. It blanks nothing
